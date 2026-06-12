@@ -1,3 +1,34 @@
+/** 
+	Client struct exposes Send, Close, ReomteAddr, and Start methods.
+
+	Flow of each method
+
+	Send():
+		It registers the request in the  'working' waitGroup. 
+		Then enqueues the request to the pending requests channel and waits for a certain period of time.
+		From then, it'll be consumed by the handleWrite() function (asynchronously) to execute the request.
+		Once the request is successfully sent to the server, it gets stored in the waitingReqs channel.
+		When the response arrives, background go routine handleRead will pick it up and calls the finishRequest()
+		to set the resposne to the request. It gets the request from the waitingReqs. 
+		After the completion of the request 'working' wait group will call Done() to decrement the 
+		number of pending requests.
+
+	Close():
+		Marks the status field as closed to stop Send() from registering new requests.
+		Closes the pending requests channel.
+		Waits for already registered requests to complete.
+		Then closes the connection cleanly
+
+	RemoteAddr():
+		returns the server's IP address
+	
+	Start():
+		Initializes an internal ticker with a hard-coded 10 sec interval.
+		Launches read, write and heartbeat pumps in the background
+		Sets the status to running
+*/
+
+
 package client
 
 import (
