@@ -5,7 +5,8 @@
 
 	Send():
 		It registers the request in the  'working' waitGroup. 
-		Then enqueues the request to the pending requests channel and waits for a certain period of time.
+		Then enqueues the request to the pending requests channel and waits for 3 seconds to allow the request
+		to complete.
 		From then, it'll be consumed by the handleWrite() function (asynchronously) to execute the request.
 		Once the request is successfully sent to the server, it gets stored in the waitingReqs channel.
 		When the response arrives, background go routine handleRead will pick it up and calls the finishRequest()
